@@ -12,17 +12,17 @@ export function ContactSection() {
   return (
     <section id="contacto" className="section" tabIndex={-1}>
       <h2 className="feature-title">Contacto</h2>
-      <div className="split">
-        <p className="min-[900px]:col-start-1">{profile.contact}</p>
-        <div className="contact-grid min-[900px]:col-start-2 min-[900px]:row-start-1">
+      <div className="grid gap-6">
+        <p className="max-w-[68ch]">{profile.contact}</p>
+        <div className="contact-grid">
           {contactMethods.map(({ id, kind, label, value, href }) => {
             const Icon = contactIcons[kind];
             const content = (
               <>
                 <span className="contact-icon"><Icon aria-hidden="true" size={19} strokeWidth={1.8} /></span>
-                <span>
+                <span className="w-full">
                   <span className="block text-sm font-medium text-secondary">{label}</span>
-                  <span className="mt-1 block break-words text-[15px] font-medium">{value}</span>
+                  <span className="contact-value mt-1 block [overflow-wrap:anywhere] text-[15px] font-medium">{value}</span>
                 </span>
               </>
             );

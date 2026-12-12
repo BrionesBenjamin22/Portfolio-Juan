@@ -115,7 +115,10 @@
   }
   @media (width < 640px) {
     .hero h1 { font-size: clamp(3rem, 15.5vw, 4.5rem); max-width: 10em; }
-    .skill-grid, .contact-grid { grid-template-columns: minmax(0, 1fr); }
+    .skill-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (width < 768px) {
+    .contact-grid { grid-template-columns: minmax(0, 1fr); }
     .contact-card { min-height: 125px; }
   }
   @media (width >= 900px) { .split { grid-template-columns: 36% minmax(0, 1fr); gap: 4%; } }

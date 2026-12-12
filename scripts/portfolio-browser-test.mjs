@@ -7,7 +7,7 @@ import { createServer } from "node:net";
 
 const chromePath = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const baseUrl = process.env.PORTFOLIO_URL ?? "http://127.0.0.1:3002";
-const widths = [375, 768, 1024, 1440];
+const widths = [375, 639, 640, 767, 768, 899, 900, 1024, 1440];
 const errors = [];
 const profilePath = await mkdtemp(join(tmpdir(), "portfolio-chrome-"));
 const portServer = createServer();
@@ -140,8 +140,18 @@ async function main() {
       document: document.documentElement.scrollWidth,
       cards: getComputedStyle(document.querySelector('.skill-grid')).gridTemplateColumns,
       contact: getComputedStyle(document.querySelector('.contact-grid')).gridTemplateColumns,
+      mailOverflow: (() => {
+        const card = document.querySelector('.contact-card[href^="mailto:"]');
+        const range = document.createRange();
+        range.selectNodeContents(card.querySelector('.contact-value'));
+        const style = getComputedStyle(card);
+        const right = card.getBoundingClientRect().right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth);
+        return Math.max(0, range.getBoundingClientRect().right - right);
+      })(),
     })`);
     assert.ok(metrics.document <= metrics.viewport, `Horizontal overflow at ${width}px: ${JSON.stringify(metrics)}`);
+    assert.ok(metrics.mailOverflow < 1, `Email exceeds card content by ${metrics.mailOverflow}px at ${width}px`);
+    assert.equal(metrics.contact.split(" ").length, width < 768 ? 1 : 3, `Contact columns at ${width}px`);
     if (width === 375) assert.equal(metrics.cards.split(" ").length, 1, "Mobile skills should use one column");
     if (width === 768) assert.equal(metrics.cards.split(" ").length, 2, "Tablet skills should use two columns");
     console.log(`${width}px viewport: no horizontal overflow; skills ${metrics.cards}; contact ${metrics.contact}`);
@@ -175,7 +185,7 @@ async function main() {
   await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] }, sessionId);
   assert.equal(await evaluate(cdp, sessionId, "getComputedStyle(document.documentElement).scrollBehavior"), "auto");
   if (errors.length) throw new Error(`Browser errors:\n${errors.join("\n")}`);
-  console.log("Portfolio content, main action, four viewport sizes, three themes, persistence, entrance animations, and browser console checks passed.");
+  console.log("Portfolio content, main action, contact layout, three themes, persistence, entrance animations, and browser console checks passed.");
   console.log(`Page title: ${content.title}`);
   socket.close();
 }
